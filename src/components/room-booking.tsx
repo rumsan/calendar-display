@@ -50,7 +50,7 @@ export function RoomBooking() {
 
     const isNotToday = selectedDate.toDateString() !== new Date().toDateString();
     if (isNotToday) {
-      const resetDelay = parseInt(import.meta.env.VITE_RESET_TIMER || '10000');
+      const resetDelay = parseInt(import.meta.env.VITE_RESET_TIMER || '60000');
       resetTimerRef.current = setTimeout(() => {
         setSelectedDate(new Date());
       }, resetDelay);
