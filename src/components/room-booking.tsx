@@ -9,6 +9,7 @@ export function RoomBooking() {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const isInitialLoadRef = useRef(true);
   const resetTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
@@ -31,13 +32,16 @@ export function RoomBooking() {
 
   useEffect(() => {
     const loadEvents = async () => {
-      setLoading(true);
+      if (isInitialLoadRef.current) {
+        setLoading(true);
+      }
       const calendarEvents = await fetchCalendarEvents(selectedDate);
       setEvents(calendarEvents);
       setLoading(false);
+      isInitialLoadRef.current = false;
     };
     loadEvents();
-    const refreshInterval = parseInt(import.meta.env.VITE_REFRESH_INTERVAL || '300000');
+    const refreshInterval = parseInt(import.meta.env.VITE_REFRESH_INTERVAL || '120000');
     const timer = setInterval(loadEvents, refreshInterval);
     return () => clearInterval(timer);
   }, [selectedDate]);
@@ -50,7 +54,7 @@ export function RoomBooking() {
 
     const isNotToday = selectedDate.toDateString() !== new Date().toDateString();
     if (isNotToday) {
-      const resetDelay = parseInt(import.meta.env.VITE_RESET_TIMER || '60000');
+      const resetDelay = parseInt(import.meta.env.VITE_RESET_TIMER || '120000');
       resetTimerRef.current = setTimeout(() => {
         setSelectedDate(new Date());
       }, resetDelay);
